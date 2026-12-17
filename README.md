@@ -1,6 +1,6 @@
-# Ehanshop
+# TrendBazaar
 
-[Live storefront](https://ehanshop.pages.dev/)
+[Live storefront](https://trendbazaar.pages.dev/)
 
 ## Development
 

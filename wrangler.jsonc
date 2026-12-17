@@ -1,20 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ehanshop",
+  "name": "trendbazaar",
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-01-01",
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "ehanshop",
-      "database_id": "8c06e5d8-73d4-4749-b006-85d50ab554dc",
+      "database_name": "trendbazaar",
+      "database_id": "7e8400d5-1362-4d33-8f0d-5f366e85f906",
       "migrations_dir": "cloudflare/migrations"
     }
   ],
   "r2_buckets": [
     {
       "binding": "BUCKET",
-      "bucket_name": "ehanshop"
+      "bucket_name": "trendbazaar"
     }
   ]
 }

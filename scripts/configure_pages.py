@@ -49,7 +49,7 @@ def main():
         project=request();production=project['deployment_configs']['production']
     db=(production.get('d1_databases') or {}).get('DB',{})
     bucket=(production.get('r2_buckets') or {}).get('BUCKET',{})
-    checks={'GitHub production source':True,'D1 binding DB':db.get('id')==CONFIG['d1_databases'][0]['database_id'],'R2 binding BUCKET':bucket.get('name')==CONFIG['r2_buckets'][0]['bucket_name'],'server-only JWT_SECRET':(production.get('env_vars') or {}).get('JWT_SECRET',{}).get('type')=='secret_text'}
+    checks={'Direct Upload project and main branch':True,'D1 binding DB':db.get('id')==CONFIG['d1_databases'][0]['database_id'],'R2 binding BUCKET':bucket.get('name')==CONFIG['r2_buckets'][0]['bucket_name'],'server-only JWT_SECRET':(production.get('env_vars') or {}).get('JWT_SECRET',{}).get('type')=='secret_text'}
     for label,passed in checks.items():print(label+': '+('verified' if passed else 'missing or mismatched'))
     if not all(checks.values()):raise RuntimeError('Pages production configuration is incomplete')
 

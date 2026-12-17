@@ -31,17 +31,8 @@ def request(method='GET',payload=None):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--apply',action='store_true');args=parser.parse_args()
     project=request()
-    source = project.get("source") or {}
-    repository = source.get("config") or {}
-    if (
-        project.get("name") != PROJECT
-        or project.get("production_branch") != "main"
-        or source.get("type") != "github"
-        or (repository.get("owner"), repository.get("repo_name")) != ("fojlaybd", "trendbazaar.xyz")
-        or repository.get("production_branch") != "main"
-        or repository.get("production_deployments_enabled") is not True
-    ):
-        raise RuntimeError("Expected trendbazaar Pages with automatic production deployments from fojlaybd/trendbazaar.xyz main")
+    if project.get("name") != "trendbazaar" or project.get("production_branch") != "main" or project.get("source"):
+        raise RuntimeError("Expected the trendbazaar Direct Upload Pages project on main")
     production=project.get('deployment_configs',{}).get('production',{})
     if args.apply:
         dbs=dict(production.get('d1_databases') or {});buckets=dict(production.get('r2_buckets') or {})

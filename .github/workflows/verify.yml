@@ -1,4 +1,4 @@
-name: Verify TrendBazaar
+name: TrendBazaar - Verify and Manual Deploy
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
 
   deploy:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency: trendbazaar-production

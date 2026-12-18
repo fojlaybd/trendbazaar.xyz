@@ -13,7 +13,7 @@ import { SalesPage } from "@/types/salesPage";
  import { ProductVariation } from "@/types";
 import { api } from "@/integrations/cloudflare/client";
 import { toast } from "sonner";
-import { CheckCircle, Minus, Plus, MapPin, Truck, Wallet, CreditCard, AlertCircle, Check } from "lucide-react";
+import { ShoppingBag, CheckCircle, Minus, Plus, MapPin, Truck, Wallet, CreditCard, AlertCircle, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import VariationSelector from "./VariationSelector";
 import { selectionPrice, selectionLabel } from "@/lib/variationGroups";
@@ -438,8 +438,8 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
     }
   };
 
-  // Minimal design (02): products render below the payment method instead of the top
-  const productsBelowPayment = checkoutDesign === "02";
+  const isMinimal = checkoutDesign === "02";
+  const urgency = text("urgency", page.cta_urgency_text);
   // Ticket design (04): products render below the delivery area section
   const productsBelowArea = checkoutDesign === "04";
   // Coupon field can be turned off per page from the checkout design settings
@@ -458,8 +458,8 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
   );
 
   const productBlock = isMultiProduct && linkedProducts.length > 0 ? (
-          <div className={cn("checkout-product py-3 space-y-2", !productsBelowPayment && "px-4 border-b border-white/10")}>
-            <p className="checkout-products-heading text-sm font-semibold text-white">{renderSalesText(text("productsHeading", "আপনার পছন্দের প্রোডাক্ট সিলেক্ট করুন"))}</p>
+          <div className="checkout-product py-3 space-y-2 px-4 border-b border-white/10">
+            <p className="checkout-products-heading text-sm font-semibold text-white">{renderSalesText(text("productsHeading", isMinimal ? "আপনার পছন্দের পণ্য বেছে নিন" : "আপনার পছন্দের প্রোডাক্ট সিলেক্ট করুন"))}</p>
             {renderSalesText(linkedProducts.map((p: any) => {
               const selected = !!selectedQty[p.id];
               const img = p.image_url || p.images?.[0];
@@ -469,6 +469,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
                   role="button"
                   tabIndex={0}
                   data-selected={selected}
+                  aria-pressed={selected}
                   onClick={() => toggleProduct(p.id)}
                   onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); toggleProduct(p.id); } }}
                   className="flex items-center gap-3 rounded-lg p-2 cursor-pointer transition-all"
@@ -706,17 +707,18 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
             }}
           >
             <h2 className="checkout-title text-xl font-bold text-white">
+               {isMinimal && <ShoppingBag aria-hidden="true" size={24} />}
                {renderSalesText(text("title", "অর্ডার করুন"))}
             </h2>
-            <p className="checkout-urgency text-white/80 text-xs flex items-center justify-center gap-1.5 mt-1">
+            {(!isMinimal || urgency?.trim()) && <p className="checkout-urgency text-white/80 text-xs flex items-center justify-center gap-1.5 mt-1">
               <span className="inline-block w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-               {renderSalesText(text("urgency", page.cta_urgency_text))}
-            </p>
+               {renderSalesText(urgency)}
+            </p>}
           </div>
 
-          {renderSalesText(!productsBelowPayment && !productsBelowArea && productBlock)}
+          {renderSalesText(!productsBelowArea && productBlock)}
 
-          {renderSalesText(!productsBelowPayment && !productsBelowArea && variationBlock)}
+          {renderSalesText(!productsBelowArea && variationBlock)}
  
           {/* Form - Compact */}
           <form onSubmit={handleSubmit} className="checkout-form p-4 space-y-3">
@@ -851,11 +853,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
 
             {renderSalesText(productsBelowArea && variationBlock)}
 
-            {renderSalesText(!productsBelowPayment && paymentSection)}
-
-            {renderSalesText(productsBelowPayment && productBlock)}
-
-            {renderSalesText(productsBelowPayment && variationBlock)}
+            {renderSalesText(!isMinimal && paymentSection)}
 
             {/* Coupon Field */}
             {renderSalesText(couponEnabled && (
@@ -868,7 +866,7 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
               />
             ))}
 
-            {renderSalesText(productsBelowPayment && paymentSection)}
+            {renderSalesText(isMinimal && paymentSection)}
 
             <div className="checkout-order-panel">
              {/* Order Summary - Compact */}

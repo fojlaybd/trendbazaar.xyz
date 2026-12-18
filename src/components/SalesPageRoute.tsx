@@ -17,7 +17,8 @@ export default function SalesPageRoute({ homepageId, fallback }: { homepageId?: 
     if (templateId) void preloadSalesPageTemplate(templateId).catch(() => {});
   }, [templateId]);
   const isOrganic = page?.template_id === "template-01-organic" || page?.template_id === "nature-fresh";
-  const heroImage = isOrganic && page.show_hero_section && !page.template_styles?.hero?.design
+  const design = page?.template_styles?.hero?.design;
+  const heroImage = isOrganic && page.show_hero_section && (!design || design === "03")
     ? page.hero_images?.[0]
     : undefined;
   const sources = heroImage ? imageSrcSet(heroImage) : undefined;
@@ -26,7 +27,7 @@ export default function SalesPageRoute({ homepageId, fallback }: { homepageId?: 
 
   const content = <>
     {heroImage && (sources
-      ? <link rel="preload" as="image" imageSrcSet={sources} imageSizes={organicSalesHeroSizes} />
+      ? <link rel="preload" as="image" imageSrcSet={sources} imageSizes={design === "03" ? "(min-width: 1024px) 50vw, 100vw" : organicSalesHeroSizes} />
       : <link rel="preload" as="image" href={imageVariant(heroImage, 960)} />)}
     <Suspense fallback={<div className="min-h-screen grid place-items-center" role="status"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>}>
       <SalesPage data={page} isLoading={query.isLoading} error={query.error} />

@@ -6,7 +6,6 @@ import {
   Smartphone, Laptop, Headphones, Watch, Camera, Gamepad2, 
   Phone, Mail, LogOut, LayoutDashboard, Heart
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import { useCategories } from "@/hooks/useProducts";
@@ -396,14 +395,9 @@ const Header = () => {
         </div>
 
         {/* Mobile Inline Search Bar */}
-        <AnimatePresence>
+        <>
           {isMobileSearchOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="lg:hidden bg-background border-b border-border overflow-hidden"
+            <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200 lg:hidden bg-background border-b border-border overflow-hidden"
             >
               <form
                 onSubmit={(e) => {
@@ -445,9 +439,9 @@ const Header = () => {
                   <X className="h-5 w-5" />
                 </button>
               </form>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+        </>
 
         {/* Mobile Menu */}
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -544,13 +538,9 @@ const Header = () => {
                               <span>{language === 'en' ? cat.name : cat.name_bn}</span>
                               <ChevronRight className={`h-4 w-4 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`} />
                             </button>
-                            <AnimatePresence>
+                            <>
                               {isExpanded && (
-                                <motion.div
-                                  initial={{ height: 0, opacity: 0 }}
-                                  animate={{ height: "auto", opacity: 1 }}
-                                  exit={{ height: 0, opacity: 0 }}
-                                  className="overflow-hidden"
+                                <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200 overflow-hidden"
                                 >
                                   <div className="pl-4 space-y-0.5">
                                     <Link
@@ -571,9 +561,9 @@ const Header = () => {
                                       </Link>
                                     ))}
                                   </div>
-                                </motion.div>
+                                </div>
                               )}
-                            </AnimatePresence>
+                            </>
                           </>
                         ) : (
                           <Link

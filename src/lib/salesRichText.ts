@@ -1,5 +1,7 @@
 import DOMPurify from 'dompurify';
-import * as cssTree from 'css-tree';
+import parse from 'css-tree/parser';
+import walk from 'css-tree/walker';
+import generate from 'css-tree/generator';
 
 // Presentation only: never allow CSS to fetch resources, cover checkout, or hide other content.
 const allowedProperties = /^(color|background-color|font-(size|weight|style|family|variant)|line-height|letter-spacing|word-spacing|text-(align|decoration|transform|shadow|indent|overflow)|white-space|overflow-wrap|word-break|vertical-align|border(-(?:top|right|bottom|left))?(-(?:color|style|width|radius))?|border-radius|padding(-(?:top|right|bottom|left))?|margin(-(?:top|right|bottom|left))?|max-width|min-width|width|height|min-height|max-height|display|list-style-type|opacity|box-sizing|box-shadow|gap|row-gap|column-gap|flex(-(?:direction|wrap|flow|grow|shrink|basis))?|align-(?:items|content|self)|justify-(?:items|content|self)|grid-(?:template-(?:columns|rows)|auto-(?:columns|rows|flow)|column|row)|aspect-ratio)$/;
@@ -7,7 +9,7 @@ const unsafeValue = /url\s*\(|expression\s*\(|@|\\|\/\*|(?:env|attr)\s*\(/i;
 
 export function sanitizeSalesCssDeclarations(source: string, layout = false, scope = '', keyframes: Set<string> = new Set()): string {
   try {
-    const ast = cssTree.parse(source, { context: 'declarationList' });
+    const ast = parse(source, { context: 'declarationList' });
     if (ast.type !== 'DeclarationList') return '';
     const safe: string[] = [];
     ast.children.forEach(node => {
@@ -16,7 +18,7 @@ export function sanitizeSalesCssDeclarations(source: string, layout = false, sco
       const layoutProperty = /^(background|object-fit|object-position|order|position|top|right|bottom|left|inset|z-index|overflow|overflow-x|overflow-y|transform|transform-origin|transition(-[a-z-]+)?|animation(-[a-z-]+)?|pointer-events|cursor|stroke-width|fill|stroke|-webkit-font-smoothing|backdrop-filter|content)$/.test(property);
       const variable = /^--[\w-]+$/.test(property);
       if (!allowedProperties.test(property) && !(layout && (layoutProperty || variable))) return;
-      let value = cssTree.generate(node.value);
+      let value = generate(node.value);
       if (unsafeValue.test(value) || node.important || (!layout && /var\s*\(/i.test(value))) return;
       if (property === 'position' && !/^(relative|absolute|static|sticky)$/.test(value)) return;
       if (layout) value = value.replace(/--([\w-]+)/g, `--salesrt-${scope}-$1`);
@@ -31,39 +33,39 @@ export function sanitizeSalesCssDeclarations(source: string, layout = false, sco
 
 export function scopeSalesCss(source: string, scope: string, layout = false): string {
   try {
-    const ast = cssTree.parse(source);
+    const ast = parse(source);
     if (ast.type !== 'StyleSheet') return '';
     const root = `[data-sales-rich-text="${scope}"] [data-sales-html-root]`;
     const keyframes = new Set<string>();
-    if (layout) cssTree.walk(ast, node => { if (node.type === 'Atrule' && /^(-webkit-)?keyframes$/.test(node.name) && node.prelude) keyframes.add(cssTree.generate(node.prelude).trim()); });
+    if (layout) walk(ast, node => { if (node.type === 'Atrule' && /^(-webkit-)?keyframes$/.test(node.name) && node.prelude) keyframes.add(generate(node.prelude).trim()); });
     const compile = (children: typeof ast.children): string => {
     const rules: string[] = [];
     children.forEach(node => {
       if (layout && node.type === 'Atrule' && node.name === 'media' && node.block && node.prelude) {
-        const query = cssTree.generate(node.prelude);
+        const query = generate(node.prelude);
         if (/^[\w\s():.,\/-]+$/.test(query)) rules.push(`@media ${query}{${compile(node.block.children as typeof ast.children)}}`);
         return;
       }
       if (layout && node.type === 'Atrule' && /^(-webkit-)?keyframes$/.test(node.name) && node.block && node.prelude) {
-        const name = cssTree.generate(node.prelude).trim();
+        const name = generate(node.prelude).trim();
         if (!/^[A-Za-z_][\w-]*$/.test(name)) return;
         const frames: string[] = [];
         node.block.children.forEach(frame => {
           if (frame.type !== 'Rule') return;
-          const selector = cssTree.generate(frame.prelude);
+          const selector = generate(frame.prelude);
           if (!/^[\s\d.%,a-z]+$/i.test(selector)) return;
-          const body = sanitizeSalesCssDeclarations(cssTree.generate(frame.block).slice(1, -1), layout, scope, keyframes);
+          const body = sanitizeSalesCssDeclarations(generate(frame.block).slice(1, -1), layout, scope, keyframes);
           if (body) frames.push(`${selector}{${body}}`);
         });
         rules.push(`@keyframes salesrt-${scope}-${name}{${frames.join('')}}`);
         return;
       }
       if (node.type !== 'Rule' || node.prelude?.type !== 'SelectorList') return;
-      const declarations = sanitizeSalesCssDeclarations(cssTree.generate(node.block).slice(1, -1), layout, scope, keyframes);
+      const declarations = sanitizeSalesCssDeclarations(generate(node.block).slice(1, -1), layout, scope, keyframes);
       if (!declarations) return;
       const selectors: string[] = [];
       node.prelude.children.forEach(selector => {
-        const text = cssTree.generate(selector);
+        const text = generate(selector);
         // Restrict to ordinary descendant selectors; no sibling/relational escapes.
         if ((/^[\w\s.*\->]+$/.test(text) || (layout && /^[\w\s.*\->:]+$/.test(text) && !/:(?!:?(?:root|hover|active|focus|focus-visible|before|after)\b)/.test(text))) && !/[+~]/.test(text)) {
           const scopedClasses = text.replace(/\.([\w-]+)/g, `.salesrt-${scope}-$1`);

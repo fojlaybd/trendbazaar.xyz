@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 interface SearchPopoverProps {
@@ -47,25 +46,16 @@ const SearchPopover = ({ isOpen, onClose }: SearchPopoverProps) => {
     : ["New Products", "Offers", "Free Delivery"];
 
   return (
-    <AnimatePresence>
+    <>
       {isOpen && (
         <>
           {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40"
+          <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200 fixed inset-0 bg-background/80 backdrop-blur-sm z-40"
             onClick={onClose}
           />
 
           {/* Search Box */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="fixed top-0 left-0 right-0 z-50 bg-background shadow-lg border-b"
+          <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 duration-200 fixed top-0 left-0 right-0 z-50 bg-background shadow-lg border-b"
           >
             <div className="container py-4">
               <form onSubmit={handleSearch} className="flex items-center gap-2">
@@ -118,10 +108,10 @@ const SearchPopover = ({ isOpen, onClose }: SearchPopoverProps) => {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </>
       )}
-    </AnimatePresence>
+    </>
   );
 };
 

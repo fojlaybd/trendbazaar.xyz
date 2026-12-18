@@ -1,3 +1,4 @@
+import { qualifiesForFreeShipping } from "../../../shared/freeShipping";
 import { imageVariant } from "@/lib/responsiveImage";
 import { persistUser } from "@/lib/fbTracking";
 import { salesPlainText } from '@/lib/salesRichText';
@@ -231,7 +232,8 @@ const CheckoutSection = ({ page, sectionId = "checkout" }: CheckoutSectionProps)
     if (!isDhaka && p?.shipping_outside_dhaka != null) return Number(p.shipping_outside_dhaka);
     return isDhaka ? 60 : 120;
   };
-  const shippingCost = orderItems.length ? Math.max(...orderItems.map(i => shippingFor(i.product))) : 0;
+  const quantityOffer = qualifiesForFreeShipping(getSetting("free_shipping_two_plus"), orderItems);
+  const shippingCost = !quantityOffer && orderItems.length ? Math.max(...orderItems.map(i => shippingFor(i.product))) : 0;
 
    const subtotal = orderItems.reduce((s, i) => s + i.price * i.quantity, 0);
   const couponDiscount = appliedCoupon?.discountAmount || 0;

@@ -1,3 +1,4 @@
+import { qualifiesForFreeShipping } from '../shared/freeShipping';
 import { Env, Row, assert, ipAddress, json, now, randomToken, rateLimit, settings, sha256 } from './core';
 import { Identity, cookie } from './auth';
 import { hydrate, insertStatement } from './database';
@@ -36,7 +37,7 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
   const placeholders=productIds.map(()=>'?').join(',');
   const products=productIds.length?(await env.DB.prepare(`SELECT id,name,name_bn,price,free_shipping,shipping_inside_dhaka,shipping_outside_dhaka FROM products WHERE id IN (${placeholders})`).bind(...productIds).all<Row>()).results:[];
   const variations=productIds.length?(await env.DB.prepare(`SELECT id,product_id,price,group_name,variation_name FROM product_variations WHERE product_id IN (${placeholders}) ORDER BY sort_order,id`).bind(...productIds).all<Row>()).results:[];
-  const lines:Row[]=[],shipping:number[]=[];let subtotal=0;
+  const lines:(Row & {quantity:number})[]=[],shipping:number[]=[];let subtotal=0;
   for(const item of items) {
     const quantity=Number(item.quantity);assert(Number.isInteger(quantity)&&quantity>=1&&quantity<=1000,'Invalid quantity');
     let product:Row|null=null;
@@ -64,7 +65,7 @@ export async function checkout(env:Env, request:Request, input:Row, user:Identit
     shipping.push(product?.free_shipping?0:rate);
     lines.push({order_id:id,product_id:product?.id||null,product_name:name,product_price:price,quantity,variation_id:selected[0]?.id||null,variation_name:label||null});
   }
-  let shippingCost=Math.max(...shipping),discount=0;const couponCode=String(order.coupon_code||'').trim().toUpperCase();
+  let shippingCost=qualifiesForFreeShipping(cfg.free_shipping_two_plus,lines)?0:Math.max(...shipping),discount=0;const couponCode=String(order.coupon_code||'').trim().toUpperCase();
   if(couponCode){
     const coupon=await env.DB.prepare('SELECT * FROM spin_entries WHERE coupon_code=? AND is_used=0').bind(couponCode).first<Row>();assert(coupon,'Coupon is invalid or already used',409);
     if(coupon.discount_type==='free_shipping')shippingCost=0;

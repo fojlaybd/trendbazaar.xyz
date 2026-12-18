@@ -1,3 +1,5 @@
+import { qualifiesForFreeShipping } from "../../shared/freeShipping";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { Link } from "react-router-dom";
 import { Minus, Plus, Trash2, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,7 +14,9 @@ const Cart = () => {
   const { cartItems, cartTotal, updateQuantity, removeFromCart, clearCart } = useCart();
   const { t, language } = useLanguage();
 
-  const hasAllFreeShipping = cartItems.every(item => item.product.free_shipping === true);
+  const { getSetting } = useSiteSettings();
+  const quantityOffer = qualifiesForFreeShipping(getSetting("free_shipping_two_plus"), cartItems);
+  const hasAllFreeShipping = quantityOffer || cartItems.every(item => item.product.free_shipping === true);
 
   if (cartItems.length === 0) {
     return (
@@ -149,7 +153,7 @@ const Cart = () => {
                   </div>
                   {hasAllFreeShipping && (
                     <p className="text-xs text-green-600">
-                      {t('cart.free_delivery_all')}
+                      {quantityOffer ? t('cart.free_delivery_text') : t('cart.free_delivery_all')}
                     </p>
                   )}
                   <Separator />

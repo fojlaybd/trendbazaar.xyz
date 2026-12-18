@@ -72,6 +72,7 @@ import { parseHomeBannerConfig, type HomeBannerConfig } from "@/lib/homeBanner";
 
 interface AllSettings extends Record<keyof typeof bottomBarDefaults,string>, Record<keyof typeof homePageDefaults, string>, Record<keyof typeof productPageDefaults, string> {
   // Shipping
+  free_shipping_two_plus: string;
   default_shipping_inside_dhaka: string;
   default_shipping_outside_dhaka: string;
   // Site Settings
@@ -292,6 +293,7 @@ const defaultSettings: AllSettings = {
   ...homePageDefaults,
   ...bottomBarDefaults,
   ...productPageDefaults,
+  free_shipping_two_plus: "false",
   default_shipping_inside_dhaka: "60",
   default_shipping_outside_dhaka: "120",
   site_mode: "landing",
@@ -1709,6 +1711,19 @@ const AdminSettings = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
+                    <div className="space-y-1">
+                      <Label htmlFor="free_shipping_two_plus">২টি বা বেশি কিনলে ফ্রি ডেলিভারি</Label>
+                      <p className="text-sm text-muted-foreground">
+                        একই পণ্যের ২টি বা ভিন্ন পণ্য মিলিয়ে মোট ২টি হলেই ঢাকার ভেতরে ও বাইরে ডেলিভারি ফ্রি। সেলস পেজেও প্রযোজ্য।
+                      </p>
+                    </div>
+                    <Switch
+                      id="free_shipping_two_plus"
+                      checked={settings.free_shipping_two_plus === "true"}
+                      onCheckedChange={(checked) => setSettings({ ...settings, free_shipping_two_plus: String(checked) })}
+                    />
+                  </div>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="inside_dhaka">ঢাকার ভিতরে (৳)</Label>

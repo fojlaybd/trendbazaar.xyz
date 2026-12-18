@@ -1,3 +1,4 @@
+import { qualifiesForFreeShipping } from "../../shared/freeShipping";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Loader2, CheckCircle, ArrowLeft, AlertCircle, MapPin, Truck, Wallet, CreditCard, Minus, Plus, Check, Phone, X, ShoppingBag, Copy, Smartphone } from "lucide-react";
@@ -229,7 +230,8 @@ const Checkout = () => {
     outside: Number.isFinite(outsideShipping) && outsideShipping >= 0 ? outsideShipping : 120,
   };
 
-  const hasAllFreeShipping = cartItems.every(item => item.product.free_shipping === true);
+  const quantityOffer = qualifiesForFreeShipping(getSetting("free_shipping_two_plus"), cartItems);
+  const hasAllFreeShipping = quantityOffer || cartItems.every(item => item.product.free_shipping === true);
   const isDhaka = formData.city === "ঢাকার ভিতরে";
   
   const calculateShippingCost = useCallback(() => {

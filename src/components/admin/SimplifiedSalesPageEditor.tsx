@@ -1,3 +1,4 @@
+import SalesProductOrder from "./SalesProductOrder";
 import "@/components/salespage/salespage.css";
 import SectionStepEditor from './SectionStepEditor';
 import ExtraSectionEditor from './ExtraSectionEditor';
@@ -664,19 +665,7 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
               return (
                 <div className="space-y-2">
                   <Label className="text-xs">প্রোডাক্ট লিংক করুন (একাধিক বাছাই করা যাবে)</Label>
-                  <div className="max-h-44 overflow-y-auto rounded-md border border-border divide-y divide-border">
-                    {products?.map(product => {
-                      const checked = ids.includes(product.id);
-                      return (
-                        <label key={product.id} className="flex items-center gap-2 px-2 py-1.5 text-sm cursor-pointer hover:bg-muted">
-                          <input type="checkbox" checked={checked} onChange={() => setIds(checked ? ids.filter(i => i !== product.id) : [...ids, product.id])} />
-                          {product.image_url && <img src={product.image_url} alt="" className="h-6 w-6 rounded object-cover" />}
-                          <span className="flex-1 truncate">{product.name_bn}</span>
-                          <span className="text-xs text-muted-foreground">৳{product.price}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
+                  <SalesProductOrder products={products} ids={ids} onChange={setIds} />
                   <p className="text-[11px] text-muted-foreground">{ids.length}টি প্রোডাক্ট বাছাই করা হয়েছে। প্রথমটা মূল প্রোডাক্ট।</p>
                   <div className="flex items-center gap-2">
                     <Switch

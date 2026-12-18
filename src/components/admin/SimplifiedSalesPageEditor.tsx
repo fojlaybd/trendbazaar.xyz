@@ -666,7 +666,6 @@ const migrateOldPoints = (page: SalesPage, sectionNum: number): string[] => {
                 <div className="space-y-2">
                   <Label className="text-xs">প্রোডাক্ট লিংক করুন (একাধিক বাছাই করা যাবে)</Label>
                   <SalesProductOrder products={products} ids={ids} onChange={setIds} />
-                  <p className="text-[11px] text-muted-foreground">{ids.length}টি প্রোডাক্ট বাছাই করা হয়েছে। প্রথমটা মূল প্রোডাক্ট।</p>
                   <div className="flex items-center gap-2">
                     <Switch
                       checked={linked.multiple === "1"}

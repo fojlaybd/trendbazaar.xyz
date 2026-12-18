@@ -25,3 +25,13 @@ it("reorders linked products independently of catalog order and preserves select
   fireEvent.click(screen.getByRole("checkbox", { name: /Olive/ }));
   expect(onChange).toHaveBeenLastCalledWith(["Blue", "Black", "Combo", "Olive"]);
 });
+
+it("moves directly to the last visible position even with a deleted link", () => {
+  const products = ["Blue", "Combo", "Black"].map(id => ({ id, name_bn: id, price: 990 }));
+  const onChange = vi.fn();
+  const { getByRole } = render(
+    <SalesProductOrder products={products} ids={["Combo", "Blue", "Black", "deleted"]} onChange={onChange} />
+  );
+  fireEvent.change(getByRole("combobox", { name: "Combo অবস্থান" }), { target: { value: "3" } });
+  expect(onChange).toHaveBeenCalledWith(["Blue", "Black", "Combo"]);
+});

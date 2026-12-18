@@ -96,7 +96,7 @@ import { renderSalesText } from '@/components/salespage/SalesRichText';
                    }
                  >
                    <span className="font-semibold">{renderSalesText(variation.variation_name)}</span>
-                   {group.type !== "size" && (
+                   {group.type !== "size" && !/^(size|সাইজ)$/i.test(group.key.trim()) && variation.price > 0 && (
                      <span className="text-xs opacity-80">
                        {renderSalesText(priceUnit)}{renderSalesText(variation.price)}
                      </span>

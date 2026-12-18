@@ -96,9 +96,11 @@ import { renderSalesText } from '@/components/salespage/SalesRichText';
                    }
                  >
                    <span className="font-semibold">{renderSalesText(variation.variation_name)}</span>
-                   <span className="text-xs opacity-80">
-                     {renderSalesText(priceUnit)}{renderSalesText(variation.price)}
-                   </span>
+                   {group.type !== "size" && (
+                     <span className="text-xs opacity-80">
+                       {renderSalesText(priceUnit)}{renderSalesText(variation.price)}
+                     </span>
+                   )}
                  </button>
                );
              })}
